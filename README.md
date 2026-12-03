@@ -168,9 +168,8 @@ Rscript scripts/pseudobulk_diff/02_plot_gene_pairs.R \
 ## 7. 数据可用性
 
 - 原始测序数据：GSA-Human（HRA 编号见论文 Data Availability）
-- 患者级伪批量计数矩阵：`data/sc-gene_expression.xls`（本仓库，16 样本 × 30068 基因）
-- 单细胞与空间对象（.rds / .h5ad）：体积超出 GitHub 单文件限制，存放于 Zenodo / Figshare，
-  DOI 见论文 Data Availability；`data/README.md` 说明所需对象的结构与字段
+- 单细胞伪批量计数矩阵：`data/sc-gene_expression.xls`（本仓库，16 样本 × 30068 基因）
+- 空间转录组伪批量计数矩阵：`data/sp-gene_expression.xls`（本仓库，6 样本 × 32508 基因）
 
 ## 8. 说明
 
