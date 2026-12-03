@@ -55,7 +55,8 @@
 │   └── sample_sheet.csv              样本与分组对照表
 ├── data/
 │   ├── README.md                     数据获取与放置说明
-│   └── gene_expression.xls           患者级伪批量计数矩阵（16 样本）
+│   ├── sc-gene_expression.xls        单细胞患者级伪批量计数（16 样本）
+│   └── sp-gene_expression.xls        空间转录组样本级伪批量计数（6 样本）
 ├── results/                          运行产物（不入库）
 └── figures/                          成图（不入库）
 ```
@@ -98,7 +99,7 @@ export BJXW_R_LIB=/path/to/R/library   # 若 DESeq2 不在默认库
 
 # 1. 配对差异分析
 Rscript scripts/pseudobulk_diff/01_pseudobulk_deseq2.R \
-  --counts data/gene_expression.xls \
+  --counts data/sc-gene_expression.xls \
   --prefix new16_ \
   --outdir results/pseudobulk
 
@@ -182,7 +183,7 @@ Rscript scripts/pseudobulk_diff/02_plot_gene_pairs.R \
 ## 7. 数据可用性
 
 - 原始测序数据：GSA-Human（HRA 编号见论文 Data Availability）
-- 患者级伪批量计数矩阵：`data/gene_expression.xls`（本仓库，16 样本 × 30068 基因）
+- 患者级伪批量计数矩阵：`data/sc-gene_expression.xls`（本仓库，16 样本 × 30068 基因）
 - 单细胞与空间对象（.rds / .h5ad）：体积超出 GitHub 单文件限制，存放于 Zenodo / Figshare，
   DOI 见论文 Data Availability；`data/README.md` 说明所需对象的结构与字段
 
