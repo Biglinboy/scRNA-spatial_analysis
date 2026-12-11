@@ -49,8 +49,9 @@
 │   ├── 10_cellchat_interaction.R     细胞通讯
 │   └── pseudobulk_diff/
 │       ├── 00_naming.R               样本命名解析与设计矩阵校验
-│       ├── 01_pseudobulk_deseq2.R    配对 DESeq2 差异分析
-│       └── 02_plot_gene_pairs.R      指定基因的配对柱状图
+│       ├── 01_pseudobulk_deseq2.R    配对 DESeq2 差异分析（标准化 + 全基因组 Wald 检验）
+│       ├── 02_plot_gene_pairs.R      用 DESeq2 p 值画配对柱状图
+│       └── 03_wilcoxon_paired.R      在标准化值上做配对 Wilcoxon 符号秩检验
 ├── metadata/
 │   └── sample_sheet.csv              样本与分组对照表
 ├── data/
@@ -103,11 +104,18 @@ Rscript scripts/pseudobulk_diff/01_pseudobulk_deseq2.R \
   --prefix new16_ \
   --outdir results/pseudobulk
 
-# 2. 指定基因的配对柱状图
+# 2. 指定基因的配对柱状图（用 DESeq2 的 p 值）
 Rscript scripts/pseudobulk_diff/02_plot_gene_pairs.R \
   --table results/pseudobulk/new16_all_genes.tsv \
   --prefix new16_ \
   --genes JUN,CCL3,CCL4,EGFR \
+  --outdir results/pseudobulk
+
+# 3. 预设基因的配对 Wilcoxon 检验（论文重点基因图的 p 值来源）
+Rscript scripts/pseudobulk_diff/03_wilcoxon_paired.R \
+  --table results/pseudobulk/new16_all_genes.tsv \
+  --prefix new16_wilcoxon_ \
+  --genes JUN,CCL3,CCL4,MKI67,EGFR \
   --outdir results/pseudobulk
 ```
 
@@ -150,6 +158,23 @@ Rscript scripts/pseudobulk_diff/02_plot_gene_pairs.R \
 出图脚本不做任何新检验：p 值与 padj 原样复制自 DESeq2 结果表；
 柱高为 log10(标准化表达+1) 的均值，误差棒为该尺度下的 SD，散点为单个患者。
 
+**两套统计的分工。** 本流程包含两条互补但用途不同的统计路径，不能混用：
+
+| 脚本 | DESeq2 角色 | 检验方法 | 用途 |
+|---|---|---|---|
+| `01` + `02` | 标准化 + 差异检验 | Wald 检验，BH 校正 | 全基因组差异筛选 |
+| `03` | 仅标准化 | 双侧 Wilcoxon 符号秩检验（配对，n = 8） | 预设重点基因的效应验证 |
+
+`03` 读取 `01` 产出的 `C*_normalized` / `P*_normalized` 列，按 donor 编号配对
+（C1 对 P1，而非按列顺序），用精确法计算双侧 Wilcoxon 符号秩检验。
+该脚本只对预先指定的基因集做检验，不做多重检验校正。
+不拟合 donor 随机效应，也不使用混合效应模型。
+
+注意 `03` 的 p 值与 `01` 的 DESeq2 Wald p 值会有差异，这是方法差异而非错误：
+DESeq2 在负二项模型上检验系数，Wilcoxon 只使用秩信息。
+n = 8 时精确 p 值取值离散（如 0.0078、0.0234、0.0781），
+存在并列或零差值时 `wilcox.test` 会退回正态近似，脚本会在输出中标注所用方法。
+
 ## 6. 代码与图对应
 
 | 图 | 脚本 |
@@ -163,7 +188,8 @@ Rscript scripts/pseudobulk_diff/02_plot_gene_pairs.R \
 | 肿瘤 / 髓系亚群 | 08 |
 | 配对差异多火山图 | 09 |
 | 细胞通讯网络与信号流 | 10 |
-| 患者水平配对差异、JUN/CCL3/CCL4/EGFR 柱状图 | pseudobulk_diff 01, 02 |
+| 患者水平配对差异（全基因组） | pseudobulk_diff 01, 02 |
+| 重点基因配对 Wilcoxon 与柱状图 | pseudobulk_diff 03 |
 
 ## 7. 数据可用性
 
