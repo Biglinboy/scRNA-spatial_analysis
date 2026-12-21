@@ -201,7 +201,7 @@ n = 8 时精确 p 值取值离散（如 0.0078、0.0234、0.0781），
   （本仓库，30068 基因 × 8 对样本，含 DESeq2 统计量与每个样本的原始计数与标准化计数）
 - 空间转录组伪批量计数矩阵：`data/sp-gene_expression.xls`（本仓库，6 样本 × 32508 基因）
 - 单细胞与空间转录组的其他相关数据（含伪批量计数矩阵、Seurat 对象等）存放在：
-  https://pan.baidu.com/s/1JY6AgxQUNb9acM2xZCFFJw?pwd=6857 提取码: 6857
+  https://pan.baidu.com/s/1cQhTybrSMrHb7l9vim0iHQ?pwd=cp2m 提取码: cp2m
 
 ## 8. 说明
 
