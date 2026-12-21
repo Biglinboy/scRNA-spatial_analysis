@@ -56,7 +56,8 @@
 │   └── sample_sheet.csv              样本与分组对照表
 ├── data/
 │   ├── README.md                     数据获取与放置说明
-│   ├── sc-gene_expression.xls        单细胞患者级伪批量计数（16 样本）
+│   ├── Donor-level pseudobulk_differential_expression.xls
+│   │                                 单细胞 donor 级配对 DESeq2 结果表（30068 基因 × 8 对）
 │   └── sp-gene_expression.xls        空间转录组样本级伪批量计数（6 样本）
 ├── results/                          运行产物（不入库）
 └── figures/                          成图（不入库）
@@ -98,22 +99,24 @@ Rscript analysis.R 04 05      # 只跑通路打分与基因空间图
 ```bash
 export BJXW_R_LIB=/path/to/R/library   # 若 DESeq2 不在默认库
 
-# 1. 配对差异分析
+# 1. 配对差异分析（需要伪批量计数矩阵，见第 7 节网盘链接）
 Rscript scripts/pseudobulk_diff/01_pseudobulk_deseq2.R \
-  --counts data/sc-gene_expression.xls \
+  --counts <pseudobulk_count_matrix.xls> \
   --prefix new16_ \
   --outdir results/pseudobulk
 
 # 2. 指定基因的配对柱状图（用 DESeq2 的 p 值）
+#    可直接使用仓库内的结果表，无需重跑 01
 Rscript scripts/pseudobulk_diff/02_plot_gene_pairs.R \
-  --table results/pseudobulk/new16_all_genes.tsv \
+  --table "data/Donor-level pseudobulk_differential_expression.xls" \
   --prefix new16_ \
   --genes JUN,CCL3,CCL4,EGFR \
   --outdir results/pseudobulk
 
 # 3. 预设基因的配对 Wilcoxon 检验（论文重点基因图的 p 值来源）
+#    输入同上：结果表中的 C*_normalized / P*_normalized 列
 Rscript scripts/pseudobulk_diff/03_wilcoxon_paired.R \
-  --table results/pseudobulk/new16_all_genes.tsv \
+  --table "data/Donor-level pseudobulk_differential_expression.xls" \
   --prefix new16_wilcoxon_ \
   --genes JUN,CCL3,CCL4,MKI67,EGFR \
   --outdir results/pseudobulk
@@ -194,8 +197,11 @@ n = 8 时精确 p 值取值离散（如 0.0078、0.0234、0.0781），
 ## 7. 数据可用性
 
 - 原始测序数据：GSA-Human（HRA 编号见论文 Data Availability）
-- 单细胞伪批量计数矩阵：`data/sc-gene_expression.xls`（本仓库，16 样本 × 30068 基因）
+- 单细胞 donor 级配对差异表达结果表：`data/Donor-level pseudobulk_differential_expression.xls`
+  （本仓库，30068 基因 × 8 对样本，含 DESeq2 统计量与每个样本的原始计数与标准化计数）
 - 空间转录组伪批量计数矩阵：`data/sp-gene_expression.xls`（本仓库，6 样本 × 32508 基因）
+- 单细胞与空间转录组的其他相关数据（含伪批量计数矩阵、Seurat 对象等）存放在：
+  https://pan.baidu.com/s/1JY6AgxQUNb9acM2xZCFFJw?pwd=6857 提取码: 6857
 
 ## 8. 说明
 
